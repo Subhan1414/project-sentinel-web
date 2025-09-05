@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0"><i class="fas fa-list me-2"></i>Event Log Analyzer</h1>
+            <button class="btn btn-primary" onclick="loadEventLogs()">
+                <i class="fas fa-sync-alt me-1"></i> Refresh Logs
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Windows Security Events</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover">
+                        <thead>
+                            <tr>
+                                <th>Time Created</th>
+                                <th>Event ID</th>
+                                <th>Level</th>
+                                <th>Source</th>
+                                <th>Message</th>
+                            </tr>
+                        </thead>
+                        <tbody id="event-logs-table">
+                            <tr>
+                                <td colspan="5" class="text-center">Click refresh to load event logs</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function loadEventLogs() {
+    fetch('/api/event-logs')
+        .then(response => response.json())
+        .then(data => {
+            const table = document.getElementById('event-logs-table');
+            table.innerHTML = '';
+            
+            if (data.events && data.events.length > 0) {
+                data.events.forEach(event => {
+                    const row = document.createElement('tr');
+                    
+                    // Determine row class based on event level
+                    if (event.Level === 'Error' || event.Level === 'Critical') {
+                        row.className = 'table-danger';
+                    } else if (event.Level === 'Warning') {
+                        row.className = 'table-warning';
+                    }
+                    
+                    row.innerHTML = `
+                        <td>${event['Time Created'] || 'N/A'}</td>
+                        <td><span class="badge bg-secondary">${event['Event ID'] || 'N/A'}</span></td>
+                        <td><span class="badge ${getLevelBadge(event.Level)}">${event.Level || 'N/A'}</span></td>
+                        <td>${event['Source'] || 'N/A'}</td>
+                        <td class="small">${event['Message'] || 'No message'}</td>
+                    `;
+                    table.appendChild(row);
+                });
+            } else {
+                table.innerHTML = '<tr><td colspan="5" class="text-center">No event logs found or error loading logs</td></tr>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading event logs:', error);
+        });
+}
+
+function getLevelBadge(level) {
+    switch(level) {
+        case 'Error': return 'bg-danger';
+        case 'Critical': return 'bg-danger';
+        case 'Warning': return 'bg-warning';
+        case 'Information': return 'bg-info';
+        default: return 'bg-secondary';
+    }
+}
+
+// Load logs on page load
+document.addEventListener('DOMContentLoaded', loadEventLogs);
+</script>
+{% endblock %}

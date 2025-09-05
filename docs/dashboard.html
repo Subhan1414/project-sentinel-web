@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">Cyber Defense Command Center</h1>
+            <div class="d-flex">
+                <span class="status-badge bg-success me-2">
+                    <i class="fas fa-shield-alt me-1"></i>ACTIVE DEFENSE
+                </span>
+                <span class="status-badge bg-info">
+                    <i class="fas fa-brain me-1"></i>AI-POWERED
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- REAL-TIME THREAT PREDICTION -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-dark border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-robot me-2"></i>AI THREAT PREDICTION
+                    <button class="btn btn-sm btn-dark float-end" onclick="updateThreatPrediction()">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="threat-prediction">
+                    <div class="text-center">
+                        <div class="spinner-border text-warning" role="status"></div>
+                        <p class="mt-2">Analyzing threat patterns...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SYSTEM METRICS -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card metric-card bg-dark border-info">
+            <div class="card-body text-center">
+                <div class="metric-label"><i class="fas fa-microchip me-1"></i> CPU USAGE</div>
+                <div class="metric-value text-info" id="cpu-usage">0%</div>
+                <div class="progress mt-2 bg-dark">
+                    <div id="cpu-progress" class="progress-bar bg-info" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card metric-card bg-dark border-warning">
+            <div class="card-body text-center">
+                <div class="metric-label"><i class="fas fa-memory me-1"></i> MEMORY USAGE</div>
+                <div class="metric-value text-warning" id="memory-usage">0%</div>
+                <div class="progress mt-2 bg-dark">
+                    <div id="memory-progress" class="progress-bar bg-warning" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card metric-card bg-dark border-success">
+            <div class="card-body text-center">
+                <div class="metric-label"><i class="fas fa-hard-drive me-1"></i> DISK USAGE</div>
+                <div class="metric-value text-success" id="disk-usage">0%</div>
+                <div class="progress mt-2 bg-dark">
+                    <div id="disk-progress" class="progress-bar bg-success" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card metric-card bg-dark border-danger">
+            <div class="card-body text-center">
+                <div class="metric-label"><i class="fas fa-wifi me-1"></i> NETWORK CONNS</div>
+                <div class="metric-value text-danger" id="network-conns">0</div>
+                <div class="mt-2">
+                    <button class="btn btn-sm btn-outline-light" onclick="window.location.href='/network-monitor'">
+                        <i class="fas fa-eye me-1"></i>View Live
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QUANTUM SECURITY STATUS -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card bg-dark border-primary">
+            <div class="card-header bg-primary">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-lock me-2"></i>QUANTUM SECURITY
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="quantum-status">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2">Initializing quantum encryption...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card bg-dark border-info">
+            <div class="card-header bg-info">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-link me-2"></i>BLOCKCHAIN AUDIT
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="blockchain-info">
+                    <div class="text-center">
+                        <div class="spinner-border text-info" role="status"></div>
+                        <p class="mt-2">Loading blockchain data...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- LIVE THREAT MAP -->
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-dark border-danger">
+            <div class="card-header bg-danger">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-globe me-2"></i>LIVE CYBER ATTACK MAP
+                    <button class="btn btn-sm btn-dark float-end" onclick="loadThreatMap()">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="threat-map" style="min-height: 200px;">
+                    <div class="text-center">
+                        <div class="spinner-border text-danger" role="status"></div>
+                        <p class="mt-2">Monitoring global threats...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Update system stats every 3 seconds
+function updateDashboard() {
+    fetch('/api/system-stats')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('cpu-usage').textContent = data.cpu_percent + '%';
+            document.getElementById('memory-usage').textContent = data.memory_percent + '%';
+            document.getElementById('disk-usage').textContent = data.disk_percent + '%';
+            document.getElementById('network-conns').textContent = data.network_connections;
+            
+            document.getElementById('cpu-progress').style.width = data.cpu_percent + '%';
+            document.getElementById('memory-progress').style.width = data.memory_percent + '%';
+            document.getElementById('disk-progress').style.width = data.disk_percent + '%';
+        });
+}
+
+// AI Threat Prediction
+function updateThreatPrediction() {
+    fetch('/api/ai-threat-prediction')
+        .then(response => response.json())
+        .then(data => {
+            let alertClass = data.prediction === 'NORMAL' ? 'success' : 
+                           data.prediction === 'ELEVATED_RISK' ? 'warning' : 'danger';
+            
+            document.getElementById('threat-prediction').innerHTML = `
+                <div class="alert alert-${alertClass}">
+                    <h4><i class="fas fa-robot me-2"></i>${data.prediction}</h4>
+                    <p><strong>Confidence:</strong> ${data.confidence}%</p>
+                    <p><strong>Threat Type:</strong> ${data.threat_type}</p>
+                    <p><strong>ETA:</strong> ${data.eta}</p>
+                    <p><strong>Recommendation:</strong> ${data.recommendation}</p>
+                </div>
+            `;
+        });
+}
+
+// Quantum Status
+function updateQuantumStatus() {
+    fetch('/api/quantum-status')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('quantum-status').innerHTML = `
+                <div class="text-center">
+                    <i class="fas fa-lock fa-3x text-success mb-2"></i>
+                    <h5 class="text-success">QUANTUM SECURED</h5>
+                    <p><strong>Encryption:</strong> ${data.encryption_level}</p>
+                    <p><strong>Algorithm:</strong> ${data.algorithm}</p>
+                    <p><strong>Keys Generated:</strong> ${data.keys_generated}</p>
+                </div>
+            `;
+        });
+}
+
+// Blockchain Info
+function updateBlockchainInfo() {
+    fetch('/api/blockchain-info')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('blockchain-info').innerHTML = `
+                <div class="text-center">
+                    <i class="fas fa-link fa-3x text-info mb-2"></i>
+                    <h5 class="text-info">TAMPER-PROOF AUDIT</h5>
+                    <p><strong>Blocks:</strong> ${data.chain_length}</p>
+                    <p><strong>Status:</strong> <span class="text-success">SECURE</span></p>
+                    <p><strong>Technology:</strong> ${data.technology}</p>
+                </div>
+            `;
+        });
+}
+
+// Live Threat Map
+function loadThreatMap() {
+    fetch('/api/live-threat-map')
+        .then(response => response.json())
+        .then(data => {
+            let attacksHTML = '';
+            data.attacks.forEach(attack => {
+                let badgeClass = attack.severity === 'critical' ? 'danger' : 
+                               attack.severity === 'high' ? 'warning' : 'secondary';
+                attacksHTML += `
+                    <div class="alert alert-${badgeClass} mb-2">
+                        <strong>${attack.type}</strong> attack from ${attack.source} to ${attack.target}
+                        <span class="badge bg-${badgeClass} float-end">${attack.severity}</span>
+                    </div>
+                `;
+            });
+            document.getElementById('threat-map').innerHTML = attacksHTML;
+        });
+}
+
+// Auto-update everything on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateDashboard();
+    updateThreatPrediction();
+    updateQuantumStatus();
+    updateBlockchainInfo();
+    loadThreatMap();
+    
+    // Update system stats every 3 seconds
+    setInterval(updateDashboard, 3000);
+});
+</script>
+{% endblock %}

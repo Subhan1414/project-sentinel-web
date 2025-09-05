@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Project Sentinel - Cyber Defense Dashboard</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            background: #0d1117; 
+            color: white; 
+        }
+        .dashboard { max-width: 1200px; margin: 0 auto; }
+        .card { 
+            background: #161b22; 
+            padding: 20px; 
+            margin: 10px; 
+            border-radius: 8px; 
+            border: 1px solid #30363d;
+        }
+        .metrics { display: flex; flex-wrap: wrap; }
+        .metric { 
+            flex: 1; 
+            min-width: 200px; 
+            text-align: center; 
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <h1>🛡️ Project Sentinel - Cyber Defense Dashboard</h1>
+        
+        <div class="card">
+            <h2>📊 System Metrics</h2>
+            <div class="metrics">
+                <div class="metric">
+                    <h3>CPU Usage</h3>
+                    <div id="cpu-usage">45%</div>
+                </div>
+                <div class="metric">
+                    <h3>Memory Usage</h3>
+                    <div id="memory-usage">62%</div>
+                </div>
+                <div class="metric">
+                    <h3>Network Connections</h3>
+                    <div id="network-conns">12</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🤖 AI Threat Prediction</h2>
+            <div id="threat-prediction">
+                Status: <span style="color: green">NORMAL</span><br>
+                Confidence: 85%<br>
+                Recommendation: Continue monitoring
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🌐 Live Threat Map</h2>
+            <div id="threat-map">
+                • DDoS attack from 192.168.1.1 to 10.0.0.2<br>
+                • Phishing attempt from 172.16.0.5<br>
+                • Port scan from 104.18.25.33
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock live data updates
+        function updateMetrics() {
+            // Randomize metrics for demo effect
+            document.getElementById('cpu-usage').textContent = 
+                Math.floor(30 + Math.random() * 50) + '%';
+            document.getElementById('memory-usage').textContent = 
+                Math.floor(40 + Math.random() * 40) + '%';
+            document.getElementById('network-conns').textContent = 
+                Math.floor(5 + Math.random() * 20);
+        }
+
+        // Update every 3 seconds
+        setInterval(updateMetrics, 3000);
+        updateMetrics(); // Initial update
+    </script>
+</body>
+</html>
