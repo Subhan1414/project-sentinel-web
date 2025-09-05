@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0"><i class="fas fa-search me-2"></i>Security Audit</h1>
+            <button class="btn btn-primary" onclick="runSecurityAudit()">
+                <i class="fas fa-play me-1"></i> Run Audit
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">System Security Assessment</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover">
+                        <thead>
+                            <tr>
+                                <th>Security Check</th>
+                                <th>Status</th>
+                                <th>Details</th>
+                                <th>Severity</th>
+                            </tr>
+                        </thead>
+                        <tbody id="security-audit-table">
+                            <tr>
+                                <td colspan="4" class="text-center">Click "Run Audit" to start security assessment</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function runSecurityAudit() {
+    const table = document.getElementById('security-audit-table');
+    table.innerHTML = '<tr><td colspan="4" class="text-center"><div class="spinner-border text-primary" role="status"></div> Running security audit...</td></tr>';
+    
+    fetch('/api/security-audit')
+        .then(response => response.json())
+        .then(data => {
+            table.innerHTML = '';
+            
+            if (data.audit_results && data.audit_results.length > 0) {
+                data.audit_results.forEach(audit => {
+                    const row = document.createElement('tr');
+                    
+                    let statusBadge = '';
+                    switch(audit.status) {
+                        case 'PASS': statusBadge = 'bg-success'; break;
+                        case 'FAIL': statusBadge = 'bg-danger'; break;
+                        case 'WARNING': statusBadge = 'bg-warning'; break;
+                        default: statusBadge = 'bg-secondary';
+                    }
+                    
+                    let severityBadge = '';
+                    switch(audit.severity) {
+                        case 'high': severityBadge = 'bg-danger'; break;
+                        case 'medium': severityBadge = 'bg-warning'; break;
+                        case 'low': severityBadge = 'bg-info'; break;
+                        default: severityBadge = 'bg-secondary';
+                    }
+                    
+                    row.innerHTML = `
+                        <td>${audit.check}</td>
+                        <td><span class="badge ${statusBadge}">${audit.status}</span></td>
+                        <td>${audit.details}</td>
+                        <td><span class="badge ${severityBadge}">${audit.severity}</span></td>
+                    `;
+                    table.appendChild(row);
+                });
+            } else {
+                table.innerHTML = '<tr><td colspan="4" class="text-center">No audit results or error running audit</td></tr>';
+            }
+        })
+        .catch(error => {
+            console.error('Error running security audit:', error);
+            table.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Error running security audit</td></tr>';
+        });
+}
+</script>
+{% endblock %}
+
+<!-- Add this card to your existing security_audit.html -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-brain me-2"></i>AI Social Engineering Detection
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="input-group mb-3">
+            <input type="text" class="form-control" id="socialText" placeholder="Enter text to analyze for social engineering...">
+            <button class="btn btn-primary" onclick="detectSocialEngineering()">
+                <i class="fas fa-search"></i> Analyze
+            </button>
+        </div>
+        <div id="socialResult"></div>
+    </div>
+</div>
+
+<script>
+function detectSocialEngineering() {
+    const text = document.getElementById('socialText').value;
+    if (!text) return;
+    
+    fetch(`/api/detect-social-engineering/${encodeURIComponent(text)}`)
+        .then(response => response.json())
+        .then(data => {
+            let alertClass = data.risk_level === 'CRITICAL' ? 'danger' : 
+                           data.risk_level === 'HIGH' ? 'warning' : 
+                           data.risk_level === 'MEDIUM' ? 'info' : 'success';
+            
+            document.getElementById('socialResult').innerHTML = `
+                <div class="alert alert-${alertClass}">
+                    <h5>Risk Level: ${data.risk_level}</h5>
+                    <p>Confidence: ${data.confidence}%</p>
+                    <p>Malicious: ${data.is_malicious ? 'YES' : 'NO'}</p>
+                    ${data.red_flags.length ? `<p>Red Flags: ${data.red_flags.join(', ')}</p>` : ''}
+                </div>
+            `;
+        });
+}
+</script>

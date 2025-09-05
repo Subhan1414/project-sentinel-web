@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0"><i class="fas fa-network-wired me-2"></i>Network Monitor</h1>
+            <button class="btn btn-primary" onclick="loadNetworkConnections()">
+                <i class="fas fa-sync-alt me-1"></i> Refresh
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Active Network Connections</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover">
+                        <thead>
+                            <tr>
+                                <th>Protocol</th>
+                                <th>Local Address</th>
+                                <th>Foreign Address</th>
+                                <th>Status</th>
+                                <th>PID</th>
+                            </tr>
+                        </thead>
+                        <tbody id="network-connections-table">
+                            <tr>
+                                <td colspan="5" class="text-center">Click refresh to load network connections</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function loadNetworkConnections() {
+    fetch('/api/network-connections')
+        .then(response => response.json())
+        .then(data => {
+            const table = document.getElementById('network-connections-table');
+            table.innerHTML = '';
+            
+            if (data.connections && data.connections.length > 0) {
+                data.connections.forEach(conn => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><span class="badge bg-info">${conn.protocol}</span></td>
+                        <td><code>${conn.local_address}</code></td>
+                        <td><code>${conn.foreign_address}</code></td>
+                        <td><span class="badge bg-success">${conn.status}</span></td>
+                        <td>${conn.pid || 'N/A'}</td>
+                    `;
+                    table.appendChild(row);
+                });
+            } else {
+                table.innerHTML = '<tr><td colspan="5" class="text-center">No network connections found</td></tr>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading network connections:', error);
+        });
+}
+
+// Load connections on page load
+document.addEventListener('DOMContentLoaded', loadNetworkConnections);
+</script>
+{% endblock %}
+
+<!-- Add to network monitor page -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Network Topology</h5>
+    </div>
+    <div class="card-body">
+        <div id="network-topology" style="height: 400px; background: #2a2a2a; border-radius: 8px;">
+            <!-- Interactive D3.js network map will render here -->
+        </div>
+    </div>
+</div>
+
+<!-- Add this button to your network monitor page -->
+<button class="btn btn-danger mb-3" onclick="testAutoDefend()">
+    <i class="fas fa-shield-alt me-1"></i> Test Auto-Defense System
+</button>
+
+<script>
+function testAutoDefend() {
+    const attackTypes = ['DDoS', 'Brute Force', 'Phishing', 'Malware', 'Ransomware'];
+    const randomAttack = attackTypes[Math.floor(Math.random() * attackTypes.length)];
+    
+    fetch(`/api/auto-defend/${randomAttack}`)
+        .then(response => response.json())
+        .then(data => {
+            alert(`🚀 AUTO-DEFENSE ACTIVATED!\n${data.message}\nDefense ID: ${data.defense_id}`);
+        });
+}
+</script>
